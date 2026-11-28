@@ -24,6 +24,13 @@ CREATE TABLE IF NOT EXISTS auth_login_attempts (
     window_started_at INTEGER NOT NULL
 );
 
+-- General rate limiting (anonymous likes / view dedupe / other throttling)
+CREATE TABLE IF NOT EXISTS rate_limits (
+    attempt_key TEXT PRIMARY KEY,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    window_started_at INTEGER NOT NULL
+);
+
 -- Posts table
 CREATE TABLE IF NOT EXISTS posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -259,6 +266,7 @@ CREATE INDEX IF NOT EXISTS idx_moment_comments_status ON moment_comments(status)
 CREATE INDEX IF NOT EXISTS idx_moment_comments_author_ip_created ON moment_comments(author_ip, created_at);
 CREATE INDEX IF NOT EXISTS idx_moment_comments_author_email_created ON moment_comments(author_email, created_at);
 CREATE INDEX IF NOT EXISTS idx_auth_login_attempts_window ON auth_login_attempts(window_started_at);
+CREATE INDEX IF NOT EXISTS idx_rate_limits_window ON rate_limits(window_started_at);
 
 -- Insert default options
 INSERT OR IGNORE INTO options (option_name, option_value, autoload) VALUES

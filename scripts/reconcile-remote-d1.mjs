@@ -290,6 +290,17 @@ const migrationPlan = [
       }
     },
   },
+  {
+    id: '0013_add_rate_limits.sql',
+    description: 'general rate_limits table and index',
+    isSatisfied() {
+      return tableExists('rate_limits') && indexExists('idx_rate_limits_window');
+    },
+    reconcile() {
+      console.log(`Applying compatibility migration ${this.id}...`);
+      executeFile(`migrations/${this.id}`);
+    },
+  },
 ];
 
 function main() {
