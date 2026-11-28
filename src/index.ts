@@ -546,6 +546,14 @@ app.route('/wp-json/wp/v2/moments', moments);
 // Serve media files from R2
 app.get('/media/*', async (c) => {
   try {
+    const cache = caches.default;
+    const cacheKey = new Request(c.req.url, { method: 'GET' });
+
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
     // Extract the R2 key from the URL path
     // URL format: /media/uploads/2025/10/filename.jpg
     const path = c.req.path.replace('/media/', '');
@@ -561,13 +569,18 @@ app.get('/media/*', async (c) => {
     const contentType = object.httpMetadata?.contentType || 'application/octet-stream';
 
     // Return the file with appropriate headers
-    return new Response(object.body, {
+    const response = new Response(object.body, {
       headers: {
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=31536000', // Cache for 1 year
         'Access-Control-Allow-Origin': '*'
       }
     });
+
+    // Store in Cloudflare's edge cache so repeat requests skip Worker/R2 reads.
+    c.executionCtx.waitUntil(cache.put(cacheKey, response.clone()));
+
+    return response;
   } catch (error) {
     console.error('Error serving media file:', error);
     return c.text('Internal server error', 500);
