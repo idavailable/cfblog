@@ -17,7 +17,9 @@ database_id = "e48b7378-660b-4870-8237-bb029a6eef7d"
 binding = "MEDIA"
 bucket_name = "cfblog-media"
 
-# KV cache binding (optional — code falls back gracefully without it; not used in current deployment)
+# KV cache binding (optional — code falls back gracefully without it).
+# Enable it to cache public-site data; requires a token with Workers KV permission.
+# Create with: npx wrangler kv namespace create CACHE
 # [[kv_namespaces]]
 # binding = "CACHE"
 # id = "your-kv-namespace-id"
@@ -26,6 +28,9 @@ bucket_name = "cfblog-media"
 # Note: In local dev mode, AI still connects to remote Cloudflare AI
 [ai]
 binding = "AI"
+
+[observability]
+enabled = true
 
 [assets]
 binding = "ASSETS"
